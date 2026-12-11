@@ -14,7 +14,7 @@ export const PRODUCTS = [
 ];
 
 
-export const rupiah = (n) => `Rp ${n.toLocaleString('id-ID')}`;
+export const rupiah = (n) => `Rp ${Number(n || 0).toLocaleString('id-ID')}`;
 export const waLink = (p) =>
   `https://wa.me/${STUDIO_CONFIG.whatsappNumber}?text=${encodeURIComponent(
     `Halo Min Cham, gue tertarik sama "${p.title}" (${rupiah(p.price)}). Masih tersedia?`
@@ -22,3 +22,11 @@ export const waLink = (p) =>
 
 
 export const deckSlide = (deck, i, thumb = false) => `/decks/${deck}/${String(i + 1).padStart(2, '0')}${thumb ? '-thumb' : ''}.webp`;
+
+// Gallery source for a product: uploaded CMS photos first, else the rendered deck.
+export const productSlides = (p) =>
+  p.images?.length
+    ? p.images.map((src, i) => ({ src, thumb: src, label: p.slideLabels?.[i] || `Foto ${i + 1}` }))
+    : p.deck
+      ? (p.slideLabels || []).map((label, i) => ({ src: deckSlide(p.deck, i), thumb: deckSlide(p.deck, i, true), label }))
+      : [];

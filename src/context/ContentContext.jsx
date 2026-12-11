@@ -3,12 +3,31 @@ import { doc, setDoc, onSnapshot } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '../firebase/config';
 import { PROJECTS_DATA } from '../data/projects';
 import { FAQ_DATA } from '../data/faq';
+import { PRODUCTS } from '../data/products';
 
 const STORAGE_KEY_GENERAL = 'supernova_cms_general';
 const STORAGE_KEY_PROJECTS = 'supernova_cms_projects';
 const STORAGE_KEY_SERVICES = 'supernova_cms_services';
 const STORAGE_KEY_TESTIMONIALS = 'supernova_cms_testimonials';
 const STORAGE_KEY_FAQ = 'supernova_cms_faq';
+const STORAGE_KEY_PRODUCTS = 'supernova_cms_products';
+const STORAGE_KEY_IMAGES = 'supernova_cms_images';
+
+// Image slots the CMS can replace. Defaults are real assets shipped in /public.
+export const IMAGE_SLOTS = [
+  { key: 'home.heroDeck', label: 'Beranda — kartu pitch deck (hero)', hint: 'Rasio 16:9', fallback: '/decks/fulan/04.webp' },
+  { key: 'home.heroWeb', label: 'Beranda — kartu website (hero)', hint: 'Screenshot desktop, rasio 16:10', fallback: '/assets/images/web-landing.webp' },
+  { key: 'home.svcMobile', label: 'Beranda — "Tiga hal" 02 Website', hint: 'Screenshot HP, potret', fallback: '/assets/images/web-mobile.webp' },
+];
+
+const readJSON = (key, fallback) => {
+  try {
+    const v = JSON.parse(localStorage.getItem(key));
+    return v ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
 
 const DEFAULT_CONTACT = {
   phone: '+62 857-1452-1584',
@@ -217,6 +236,12 @@ export function ContentProvider({ children }) {
     return FAQ_DATA;
   });
 
+  const [products, setProducts] = useState(() => {
+    const v = readJSON(STORAGE_KEY_PRODUCTS, null);
+    return Array.isArray(v) && v.length ? v : PRODUCTS;
+  });
+  const [siteImages, setSiteImages] = useState(() => readJSON(STORAGE_KEY_IMAGES, {}));
+
   const [isLoading, setIsLoading] = useState(false);
   const [isCloudSynced, setIsCloudSynced] = useState(false);
 
@@ -274,7 +299,22 @@ export function ContentProvider({ children }) {
       }
     });
 
+    const unsubProducts = onSnapshot(doc(db, 'content', 'products'), (docSnap) => {
+      const items = docSnap.exists() && docSnap.data().items;
+      if (Array.isArray(items) && items.length > 0) {
+        setProducts(items);
+        setIsCloudSynced(true);
+      }
+    });
+
+    const unsubImages = onSnapshot(doc(db, 'content', 'images'), (docSnap) => {
+      const slots = docSnap.exists() && docSnap.data().slots;
+      if (slots) setSiteImages(slots);
+    });
+
     return () => {
+      unsubProducts();
+      unsubImages();
       unsubGeneral();
       unsubProjects();
       unsubServices();
@@ -402,6 +442,28 @@ export function ContentProvider({ children }) {
     }
   };
 
+  // Shared save for the newer collections: local copy first, then Firestore.
+  // Throws on failure so the admin sees it (a data URL can overflow localStorage).
+  const persist = async (key, docId, payload, local) => {
+    localStorage.setItem(key, JSON.stringify(local));
+    if (isFirebaseConfigured && db) {
+      await setDoc(doc(db, 'content', docId), { ...payload, updatedAt: new Date().toISOString() });
+      setIsCloudSynced(true);
+    }
+  };
+
+  const saveProducts = async (items) => {
+    setProducts(items);
+    await persist(STORAGE_KEY_PRODUCTS, 'products', { items }, items);
+  };
+
+  const saveSiteImages = async (slots) => {
+    setSiteImages(slots);
+    await persist(STORAGE_KEY_IMAGES, 'images', { slots }, slots);
+  };
+
+  const siteImage = (key) => siteImages[key] || IMAGE_SLOTS.find((s) => s.key === key)?.fallback || '';
+
   // Reset to original defaults
   const resetToDefaults = () => {
     try {
@@ -410,6 +472,8 @@ export function ContentProvider({ children }) {
       localStorage.removeItem(STORAGE_KEY_SERVICES);
       localStorage.removeItem(STORAGE_KEY_TESTIMONIALS);
       localStorage.removeItem(STORAGE_KEY_FAQ);
+      localStorage.removeItem(STORAGE_KEY_PRODUCTS);
+      localStorage.removeItem(STORAGE_KEY_IMAGES);
     } catch (e) {
       console.warn(e);
     }
@@ -420,6 +484,8 @@ export function ContentProvider({ children }) {
     setServicesList(DEFAULT_SERVICES);
     setTestimonials(DEFAULT_TESTIMONIALS);
     setFaqList(FAQ_DATA);
+    setProducts(PRODUCTS);
+    setSiteImages({});
   };
 
   return (
@@ -432,6 +498,12 @@ export function ContentProvider({ children }) {
         servicesList,
         testimonials,
         faqList,
+        products,
+        siteImages,
+        siteImage,
+        saveProducts,
+        saveSiteImages,
+        defaultProducts: PRODUCTS,
         isLoading,
         isCloudSynced,
         isFirebaseConfigured,

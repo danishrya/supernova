@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PRODUCTS, rupiah, waLink } from '../data/products';
+import { rupiah, waLink } from '../data/products';
+import { useSiteContent } from '../context/ContentContext';
 import Mock from '../components/ProductMock';
 import { ArrowRight, ArrowUpRight, ChevronDown, CheckGlyph } from '../components/sn/Glyphs';
 import { playClick } from '../utils/sound';
@@ -78,6 +79,7 @@ function ProductCard({ p, index }) {
 }
 
 export default function DigitalProductsPage() {
+  const { products } = useSiteContent();
   const [tab, setTab] = useState('all');
   const [sort, setSort] = useState('newest');
   const [sortOpen, setSortOpen] = useState(false);
@@ -93,21 +95,21 @@ export default function DigitalProductsPage() {
   }, [sortOpen]);
 
   const list = useMemo(() => {
-    const items = PRODUCTS.filter((p) => tab === 'all' || p.cat === tab);
+    const items = products.filter((p) => tab === 'all' || p.cat === tab);
     const sorted = [...items];
     if (sort === 'cheap') sorted.sort((a, b) => a.price - b.price);
     else if (sort === 'pricey') sorted.sort((a, b) => b.price - a.price);
     else sorted.sort((a, b) => b.order - a.order);
     return sorted;
-  }, [tab, sort]);
+  }, [products, tab, sort]);
 
   const counts = useMemo(() => {
-    const c = { all: PRODUCTS.length };
-    PRODUCTS.forEach((p) => {
+    const c = { all: products.length };
+    products.forEach((p) => {
       c[p.cat] = (c[p.cat] || 0) + 1;
     });
     return c;
-  }, []);
+  }, [products]);
 
   return (
     <div className="sn-page dp-page" data-name="Supernova Studio — Produk Digital">

@@ -8,6 +8,7 @@ import {
 } from 'firebase/auth';
 import { auth, isFirebaseConfigured } from '../firebase/config';
 import { useSiteContent } from '../context/ContentContext';
+import { CatalogAdmin, MediaAdmin } from '../components/AdminCatalog';
 import {
   IconShield,
   IconCheck,
@@ -552,6 +553,34 @@ export default function AdminPage() {
 
               <button
                 type="button"
+                className={`sidebar-nav-btn ${activeTab === 'catalog' ? 'active' : ''}`}
+                onClick={() => {
+                  setActiveTab('catalog');
+                  setSidebarOpen(false);
+                }}
+              >
+                <div className="nav-btn-left">
+                  <span className="nav-btn-icon">🛍️</span>
+                  <span>Katalog Produk</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className={`sidebar-nav-btn ${activeTab === 'media' ? 'active' : ''}`}
+                onClick={() => {
+                  setActiveTab('media');
+                  setSidebarOpen(false);
+                }}
+              >
+                <div className="nav-btn-left">
+                  <span className="nav-btn-icon">🖼️</span>
+                  <span>Foto &amp; Aset</span>
+                </div>
+              </button>
+
+              <button
+                type="button"
                 className={`sidebar-nav-btn ${activeTab === 'projects' ? 'active' : ''}`}
                 onClick={() => {
                   setActiveTab('projects');
@@ -706,6 +735,8 @@ export default function AdminPage() {
             <div className="header-titles">
               <h1 className="header-page-title">
                 {activeTab === 'overview' && 'Ringkasan & Analytics Studio'}
+                {activeTab === 'catalog' && 'Katalog Produk Digital'}
+                {activeTab === 'media' && 'Foto & Aset Website'}
                 {activeTab === 'projects' && 'Kelola Portofolio & Karya'}
                 {activeTab === 'services' && 'Layanan Studio & Spesifikasi'}
                 {activeTab === 'testimonials' && 'Testimoni & Ulasan Klien'}
@@ -1183,6 +1214,9 @@ export default function AdminPage() {
             </div>
           </form>
         )}
+
+        {activeTab === 'catalog' && <CatalogAdmin notify={showToast} />}
+        {activeTab === 'media' && <MediaAdmin notify={showToast} />}
 
         {/* ==========================================
             TAB 3: PORTOFOLIO / WORKS

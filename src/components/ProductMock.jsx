@@ -1,20 +1,24 @@
 import React from 'react';
-import { deckSlide } from '../data/products';
+import { productSlides } from '../data/products';
 
 // Small illustrated preview per product type (used on catalog cards and the detail page).
 export default function Mock({ p }) {
-  switch (p.mock) {
-    case 'slides':
-      return (
-        <div className="dp-mock__art dp-art-slides">
-          <div className="dp-art-slides__stack">
-            <img src={deckSlide(p.deck, 3, true)} alt="" loading="lazy" decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} />
-            <img src={deckSlide(p.deck, 1, true)} alt="" loading="lazy" decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} />
-            <img src={deckSlide(p.deck, 0, true)} alt={`Pratinjau ${p.title}`} loading="lazy" decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} />
-          </div>
-          <span className="dp-mock__foot">{p.slideLabels?.length || 10} SLIDE · PRATINJAU ASLI</span>
+  const shots = productSlides(p);
+  if (shots.length) {
+    const [a, b = a, c = b] = shots;
+    const noCopy = { loading: 'lazy', decoding: 'async', draggable: false, onContextMenu: (e) => e.preventDefault() };
+    return (
+      <div className="dp-mock__art dp-art-slides">
+        <div className="dp-art-slides__stack">
+          <img src={(shots[3] || c).thumb} alt="" {...noCopy} />
+          <img src={b.thumb} alt="" {...noCopy} />
+          <img src={a.thumb} alt={`Pratinjau ${p.title}`} {...noCopy} />
         </div>
-      );
+        <span className="dp-mock__foot">{shots.length} {p.images?.length ? 'FOTO' : 'SLIDE'} · PRATINJAU ASLI</span>
+      </div>
+    );
+  }
+  switch (p.mock) {
     case 'deck':
       return (
         <div className="dp-mock__art dp-art-deck">

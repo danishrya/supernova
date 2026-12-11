@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { PRODUCTS, rupiah, waLink, deckSlide } from '../data/products';
+import { rupiah, waLink, productSlides } from '../data/products';
+import { useSiteContent } from '../context/ContentContext';
 import Mock from '../components/ProductMock';
 import { ArrowLeft, ArrowRight, ArrowUpRight, CheckGlyph } from '../components/sn/Glyphs';
 import { playClick } from '../utils/sound';
@@ -13,9 +14,11 @@ const STEPS = [
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
-  const product = PRODUCTS.find((p) => p.id === slug);
+  const { products } = useSiteContent();
+  const product = products.find((p) => p.id === slug);
   const [zoom, setZoom] = useState(false);
   const [slide, setSlide] = useState(0);
+  useEffect(() => setSlide(0), [slug]);
 
   if (!product) {
     return (
@@ -32,39 +35,40 @@ export default function ProductDetailPage() {
     );
   }
 
-  const related = PRODUCTS.filter((p) => p.id !== product.id)
+  const shots = productSlides(product);
+  const related = products.filter((p) => p.id !== product.id)
     .sort((a, b) => (b.cat === product.cat) - (a.cat === product.cat))
     .slice(0, 3);
 
   return (
     <div className="sn-page pd-page" data-name={`Produk — ${product.title}`}>
       <section className="sn-container pd-hero">
-        {product.deck ? (
+        {shots.length ? (
           <div className="pd-hero__visual pd-gallery" data-reveal="left">
             <button
               type="button"
               className="pd-gallery__main"
               onClick={() => {
                 playClick();
-                setSlide((v) => (v + 1) % product.slideLabels.length);
+                setSlide((v) => (v + 1) % shots.length);
               }}
               aria-label="Slide berikutnya"
             >
               <img
                 key={slide}
-                src={deckSlide(product.deck, slide)}
-                alt={`${product.title} — slide ${slide + 1}: ${product.slideLabels[slide]}`}
+                src={shots[slide]?.src}
+                alt={`${product.title} — ${slide + 1}: ${shots[slide]?.label}`}
                 width="1280"
                 height="720"
                 decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} />
               <span className="pd-gallery__label">
-                {String(slide + 1).padStart(2, '0')} / {product.slideLabels.length} · {product.slideLabels[slide]}
+                {String(slide + 1).padStart(2, '0')} / {shots.length} · {shots[slide]?.label}
               </span>
             </button>
             <div className="pd-gallery__thumbs" role="tablist" aria-label="Pilih slide">
-              {product.slideLabels.map((label, i) => (
+              {shots.map(({ label, thumb }, i) => (
                 <button
-                  key={label}
+                  key={i}
                   type="button"
                   role="tab"
                   aria-selected={i === slide}
@@ -75,7 +79,7 @@ export default function ProductDetailPage() {
                     setSlide(i);
                   }}
                 >
-                  <img src={deckSlide(product.deck, i, true)} alt="" width="320" height="180" loading="lazy" decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} />
+                  <img src={thumb} alt="" width="320" height="180" loading="lazy" decoding="async" draggable={false} onContextMenu={(e) => e.preventDefault()} />
                 </button>
               ))}
             </div>
@@ -117,7 +121,7 @@ export default function ProductDetailPage() {
           </div>
 
           <ul className="pd-includes" data-reveal data-reveal-delay="2">
-            {product.includes.map((it) => (
+            {(product.includes || []).map((it) => (
               <li key={it}><CheckGlyph size={13} /> {it}</li>
             ))}
           </ul>

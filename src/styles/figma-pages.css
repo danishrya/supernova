@@ -2861,3 +2861,9 @@
 @keyframes ab-wave { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
 .ab-spin .ab-spin__bubble { max-width: 72%; }
 @media (prefers-reduced-motion: reduce) { .ab-spin__body img.ab-hand { animation: none; } }
+
+/* CMS image slots on Beranda */
+.hero-shot { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; border-radius: 4px; user-select: none; }
+.hero-shot--deck { aspect-ratio: 16 / 9; height: auto; border: 1px solid var(--figma-border); }
+.svc-preview__screen--img { padding: 0; overflow: hidden; height: 220px; }
+.svc-preview__screen--img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
