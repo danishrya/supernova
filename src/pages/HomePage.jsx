@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { playClick } from '../utils/sound';
+import { useSiteContent } from '../context/ContentContext';
 import WorkShowcase from '../components/WorkShowcase';
 import { QuizSection, ProcessSection, ClosingCta } from '../components/HomeSections';
 
@@ -94,6 +95,7 @@ function PitchDeckPreview() {
 }
 
 function ServicePreview({ kind }) {
+  const { siteImage } = useSiteContent();
   if (kind === 'deck') {
     return <PitchDeckPreview />;
   }
@@ -128,7 +130,9 @@ function ServicePreview({ kind }) {
         <span className="svc-preview__label">pratinjau: responsive-web.html</span>
         <span className="svc-preview__dot" />
       </div>
-      <div className="svc-preview__screen">[ganti: screenshot tampilan mobile]</div>
+      <div className="svc-preview__screen svc-preview__screen--img">
+        <img src={siteImage('home.svcMobile')} alt="Tampilan website di HP" loading="lazy" decoding="async" />
+      </div>
       <div className="svc-preview__foot">
         <span>100% RESPONSIVE</span>
         <span>CLEAN CODE</span>
@@ -138,6 +142,7 @@ function ServicePreview({ kind }) {
 }
 
 export default function HomePage() {
+  const { siteImage } = useSiteContent();
   // Service rows accordion — row 02 (Website) open by default as in Figma 2001:167
   const [openServiceRow, setOpenServiceRow] = useState('02');
 
@@ -242,11 +247,7 @@ export default function HomePage() {
             </div>
 
             <div style={{ padding: '8px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--figma-text-muted)' }}>
-                [ganti: screenshot pitch deck]
-              </span>
-              <div style={{ width: '80%', height: '8px', backgroundColor: 'var(--figma-card-elevated)', borderRadius: '4px' }} />
-              <div style={{ width: '55%', height: '8px', backgroundColor: 'var(--figma-card-elevated)', borderRadius: '4px' }} />
+              <img className="hero-shot hero-shot--deck" src={siteImage('home.heroDeck')} alt="Contoh slide pitch deck" decoding="async" draggable={false} />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -275,13 +276,8 @@ export default function HomePage() {
               </span>
             </div>
 
-            <div style={{ flex: 1, margin: '8px 0', border: '1px dashed var(--figma-border)', borderRadius: '4px', backgroundColor: 'var(--figma-bg)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '12px' }}>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--figma-text-muted)' }}>
-                [ganti: mockup landing page]
-              </span>
-              <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '15px', color: 'var(--figma-text-primary)', marginTop: '4px' }}>
-                UMKM Kopi Lokal
-              </span>
+            <div style={{ flex: 1, minHeight: 0, margin: '8px 0', border: '1px solid var(--figma-border)', borderRadius: '4px', overflow: 'hidden', backgroundColor: 'var(--figma-bg)' }}>
+              <img className="hero-shot" src={siteImage('home.heroWeb')} alt="Contoh tampilan landing page" decoding="async" draggable={false} />
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
